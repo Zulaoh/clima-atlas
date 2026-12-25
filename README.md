@@ -1,26 +1,28 @@
 # Clima Atlas
 
-Painel de planejamento de atividades ao ar livre. Compare condições de sete dias, explore horários e salve cidades favoritas em uma interface responsiva.
+Planejamento de atividades ao ar livre com previsão meteorológica por hora e recomendações explicáveis. A interface reúne condições locais, evolução de temperatura e uma visão de sete dias.
 
-![Ilustração de paisagem do painel](public/landscape.svg)
+![Ilustração vetorial do painel](public/landscape.svg)
 
 ## Recursos
 
-- Quatro cidades e três atividades com critérios de conforto distintos.
-- Seleção de dias, detalhamento de horários e indicação da melhor janela.
-- Favoritos persistidos no navegador.
-- Navegação por teclado, estados de foco e layout adaptável.
-- Dados determinísticos de demonstração, sem chaves ou serviços externos.
+- Previsões reais da Open-Meteo e busca mundial de cidades.
+- Gráfico horário e seleção de dias.
+- Recomendações para caminhada, ciclismo e piquenique.
+- Limites personalizáveis de temperatura, chuva e vento.
+- Favoritos locais, cache de dez minutos e atualização manual.
+- Simulação identificada para cidades iniciais quando o serviço está indisponível.
+- Interface responsiva com navegação por teclado e mensagens de estado.
 
-## Executar localmente
+## Executar
 
-Requisitos: Node.js 20 ou superior.
+Requer Node.js 20 ou superior. Nenhuma dependência precisa ser instalada.
 
 ```bash
 node server.mjs
 ```
 
-Abra http://127.0.0.1:3000. Para usar outra porta, defina a variável de ambiente `PORT` antes de iniciar. Não é necessário instalar dependências.
+Abra http://127.0.0.1:3000. A previsão real e a busca exigem acesso à internet. Para alterar a porta no PowerShell, use `$env:PORT=3001` antes de iniciar.
 
 ## Testes
 
@@ -28,24 +30,26 @@ Abra http://127.0.0.1:3000. Para usar outra porta, defina a variável de ambient
 node --test
 ```
 
-Os testes cobrem cálculo de conforto, datas, escolha de horários e respostas HTTP.
+Os testes cobrem o modelo de conforto, a transformação de previsões, critérios, consultas com respostas simuladas e rotas HTTP.
 
 ## Arquitetura
 
 ```
-src/model.mjs       Modelo de dados e cálculo de conforto
-public/            Interface, estilos e ilustrações vetoriais
-server.mjs         Servidor HTTP local
-test/              Testes automatizados
+src/model.mjs       Índice de conforto e dados de demonstração
+src/weather.mjs     Integração meteorológica e avaliação de horários
+public/             Interface, estilos e ilustrações
+server.mjs          Servidor HTTP local
+test/               Testes automatizados
 ```
 
-O modelo é compartilhado entre navegador e testes. A interface usa módulos JavaScript nativos e o servidor utiliza apenas recursos do Node.js.
+O navegador consulta diretamente os serviços públicos da Open-Meteo. O servidor entrega os arquivos locais. O modelo de conforto é compartilhado com os testes.
 
-## Metodologia e limites
+## Metodologia
 
-O índice varia de 0 a 100 e considera distância da temperatura ideal, probabilidade de chuva e vento. Os pesos dependem da atividade. Os dados são simulados e variam de forma determinística por cidade e dia relativo. O painel não consulta previsões reais e não deve orientar decisões de segurança meteorológica.
+O índice de 0 a 100 penaliza desvios da temperatura ideal da atividade, chuva e vento. A recomendação escolhe o horário futuro com maior índice dentro dos limites definidos. Trovoadas são excluídas das recomendações. O índice é indicativo e não substitui alertas oficiais.
+
+A previsão depende de modelos meteorológicos e pode mudar. Para uso comercial, consulte os [termos e planos da Open-Meteo](https://open-meteo.com/en/pricing). A busca utiliza a [API de geocodificação](https://open-meteo.com/en/docs/geocoding-api).
 
 ## Licença
 
-MIT. Consulte [LICENSE](LICENSE).
-
+Código sob licença MIT. Consulte [LICENSE](LICENSE).

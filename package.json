@@ -1,9 +1,9 @@
 {
   "name": "clima-atlas",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Painel de planejamento de atividades ao ar livre",
+  "description": "Planejamento ao ar livre com previsão meteorológica",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test"
@@ -12,4 +12,3 @@
     "node": ">=20"
   }
 }
-

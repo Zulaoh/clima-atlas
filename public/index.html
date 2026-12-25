@@ -2,47 +2,45 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#152e30"><title>Clima Atlas — Planejamento ao ar livre</title>
+<meta name="theme-color" content="#153a35"><title>Clima Atlas — Planejamento ao ar livre</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Pular para conteúdo</a>
-<div class="shell">
-<aside class="sidebar">
-<a class="brand" href="/" aria-label="Clima Atlas, início"><span class="brandmark">◈</span><span>Clima<span class="brandlight">Atlas</span><small>OUTDOOR INTELLIGENCE</small></span></a>
-<div class="side-label">ÁREA DE TRABALHO</div>
-<nav aria-label="Navegação principal">
-<button class="nav active" data-view="overview"><span>▦</span> Visão geral</button>
-<button class="nav" data-view="cities"><span>◎</span> Cidades</button>
-<button class="nav" data-view="saved"><span>☆</span> Favoritos</button>
-</nav>
-<div class="side-bottom"><div class="side-divider"></div><div class="status"><i></i> Modo demonstração</div><p>Dados simulados para exploração do produto.</p></div>
-</aside>
-<main id="main">
-<header class="top"><div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Visão geral</strong></div><div class="demo"><i></i> Dados demonstrativos</div></header>
-<div class="content">
-<div class="heading"><div><div class="eyebrow"><span class="line"></span> PLANEJAMENTO AMBIENTAL</div><h1 id="title">Visão geral</h1><p id="subtitle">Encontre a melhor janela para suas atividades ao ar livre.</p></div>
-<button id="save" class="outline">☆ Favoritar cidade</button></div>
-<section id="overview">
-<div class="controls"><label>Cidade<select id="city"></select></label><label>Atividade<select id="activity"></select></label></div>
-<section class="hero" aria-label="Resumo da previsão">
-<div class="hero-copy"><div class="hero-kicker"><span class="pulse"></span> PANORAMA DO DIA</div>
-<h2 id="heroCity"></h2><p id="heroDate"></p>
-<div class="hero-temp"><span id="temp"></span><span class="degree">°C</span><span id="condition" class="condition"></span></div></div>
+<header class="masthead">
+<a class="brand" href="/" aria-label="Clima Atlas, início"><span class="mark">◈</span><span>Clima<span class="light">Atlas</span><small>OUTDOOR INTELLIGENCE</small></span></a>
+<div class="mast-right"><span class="live-dot"></span> Estação de planejamento</div>
+</header>
+<main id="main" class="layout">
+<div class="intro"><div><div class="eyebrow"><span class="dash"></span> PAINEL AMBIENTAL</div><h1>Planeje ao ar livre<span>.</span></h1><p>Encontre as melhores condições para sair de casa.</p></div><button id="favorite" class="button secondary" aria-pressed="false">☆ Favoritar</button></div>
+<section class="location-tools" aria-label="Local e atividade">
+<form id="searchForm" class="search"><label for="query">Buscar cidade</label><div class="search-line"><input id="query" placeholder="Ex. Belo Horizonte" minlength="2" autocomplete="off" required><button class="button primary" type="submit">Buscar</button></div></form>
+<label class="field">Cidade selecionada<select id="city"></select></label>
+<label class="field">Atividade<select id="activity"></select></label>
+</section>
+<div id="results" class="results" aria-live="polite"></div>
+<div class="statusline"><span id="source" class="badge">Carregando previsão</span><button id="refresh" class="text-button">↻ Atualizar</button></div>
+<p id="message" class="message" role="status" aria-live="polite"></p>
+<section class="hero" aria-label="Resumo meteorológico">
+<div class="hero-copy"><div class="hero-label"><span class="live-dot"></span> PANORAMA LOCAL</div><h2 id="place">São Paulo</h2><p id="date">Carregando condições…</p><div class="temperature"><strong id="temp">—</strong><span>°C</span><em id="condition"></em></div></div>
 <div class="hero-art" aria-hidden="true"></div>
 </section>
 <div class="metrics">
-<article class="metric"><div class="metric-icon">◉</div><div><span>Conforto</span><strong id="score"></strong><small id="rating"></small></div></article>
-<article class="metric"><div class="metric-icon blue">♧</div><div><span>Chuva</span><strong id="rain"></strong><small>Probabilidade</small></div></article>
-<article class="metric"><div class="metric-icon amber">≋</div><div><span>Vento</span><strong id="wind"></strong><small>Velocidade média</small></div></article>
+<article class="metric"><span class="icon leaf">◉</span><div><small>Conforto</small><strong id="score">—</strong><span id="rating">Índice de atividade</span></div></article>
+<article class="metric"><span class="icon rain">☂</span><div><small>Chuva</small><strong id="rain">—</strong><span>Probabilidade</span></div></article>
+<article class="metric"><span class="icon wind">≋</span><div><small>Vento</small><strong id="wind">—</strong><span>Velocidade</span></div></article>
 </div>
-<section class="panel"><div class="panel-head"><div><div class="eyebrow">PREVISÃO</div><h2>Próximos 7 dias</h2></div><span class="tag">Índice de conforto</span></div><div id="week" class="week"></div></section>
-<section class="panel detail"><div class="panel-head"><div><div class="eyebrow">DETALHAMENTO</div><h2 id="detailTitle">Janelas do dia</h2></div><span class="tag" id="best"></span></div><div id="hours" class="hours"></div></section>
-</section>
-<section id="collection" hidden><div id="cards" class="collection"></div></section>
-<p id="notice" role="status" aria-live="polite"></p>
-<footer>Clima Atlas <span>·</span> Dados simulados · Planejamento indicativo</footer>
+<div class="dashboard-grid">
+<section class="card chart-card"><div class="card-head"><div><div class="eyebrow">EVOLUÇÃO</div><h2>Temperatura por hora</h2></div><span class="badge">°C</span></div><div id="chart" class="chart"></div><div class="legend"><i></i> Temperatura prevista</div></section>
+<section class="card recommendation"><div class="eyebrow">RECOMENDAÇÃO</div><h2>Melhor janela</h2><div class="window"><span>◷</span><strong id="window">—</strong></div><p id="explanation">Calculando condições.</p></section>
 </div>
-</main>
-</div><script type="module" src="/app.mjs"></script>
+<section class="card week-card"><div class="card-head"><div><div class="eyebrow">PLANEJAMENTO</div><h2>Próximos 7 dias</h2></div><span class="badge">Selecione um dia</span></div><div id="week" class="week"></div></section>
+<details class="card settings"><summary>Personalizar critérios de conforto</summary><p>Os limites filtram as janelas recomendadas para sua atividade.</p><div class="limits">
+<label>Temperatura mínima (°C)<input id="minTemp" type="number" min="-40" max="60" value="15"></label>
+<label>Temperatura máxima (°C)<input id="maxTemp" type="number" min="-40" max="60" value="32"></label>
+<label>Chuva máxima (%)<input id="maxRain" type="number" min="0" max="100" value="30"></label>
+<label>Vento máximo (km/h)<input id="maxWind" type="number" min="0" max="150" value="25"></label>
+</div><button id="reset" class="button secondary">Restaurar critérios</button><p id="limitError" role="status"></p></details>
+<footer>Clima Atlas · Previsões por <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Planejamento indicativo</footer>
+</main><script type="module" src="/app.mjs"></script>
 </body></html>
