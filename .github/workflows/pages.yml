@@ -1,0 +1,38 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      # O site fica em /clima-atlas/, então os caminhos absolutos viram relativos.
+      - name: Montar o site
+        run: |
+          cp -r public _site
+          cp -r src _site/src
+          sed -i 's#"/#"./#g' _site/index.html
+          sed -i "s#'/src/#'./src/#g" _site/app.mjs
+          sed -i "s#url('/#url('./#g" _site/styles.css
+      - uses: actions/upload-pages-artifact@v3
+      - id: deployment
+        uses: actions/deploy-pages@v4
