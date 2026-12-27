@@ -32,9 +32,10 @@
 </div>
 <div class="dashboard-grid">
 <section class="card chart-card"><div class="card-head"><div><div class="eyebrow">EVOLUÇÃO</div><h2>Temperatura por hora</h2></div><span class="badge">°C</span></div><div id="chart" class="chart"></div><div class="legend"><i></i> Temperatura prevista</div></section>
-<section class="card recommendation"><div class="eyebrow">RECOMENDAÇÃO</div><h2>Melhor janela</h2><div class="window"><span>◷</span><strong id="window">—</strong></div><p id="explanation">Calculando condições.</p></section>
+<section class="card recommendation"><div class="eyebrow">RECOMENDAÇÃO</div><h2>Melhor janela</h2><label class="duration-label" for="duration">Duração da atividade</label><select id="duration"><option value="1">1 hora</option><option value="2" selected>2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option></select><div class="window"><span aria-hidden="true">◷</span><strong id="window">-</strong></div><p id="explanation">Calculando condições.</p><div id="alternatives" class="alternatives"></div></section>
 </div>
 <section class="card week-card"><div class="card-head"><div><div class="eyebrow">PLANEJAMENTO</div><h2>Próximos 7 dias</h2></div><span class="badge">Selecione um dia</span></div><div id="week" class="week"></div></section>
+<section class="card outlook"><div class="card-head"><div><div class="eyebrow">AGENDA SEMANAL</div><h2>Melhores dias para sair</h2></div><span class="badge" id="outlookDuration">2 horas</span></div><p>Compare as melhores janelas de cada dia para a duração e os critérios escolhidos.</p><div id="outlookList" class="outlook-list"></div></section>
 <details class="card settings"><summary>Personalizar critérios de conforto</summary><p>Os limites filtram as janelas recomendadas para sua atividade.</p><div class="limits">
 <label>Temperatura mínima (°C)<input id="minTemp" type="number" min="-40" max="60" value="15"></label>
 <label>Temperatura máxima (°C)<input id="maxTemp" type="number" min="-40" max="60" value="32"></label>

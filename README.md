@@ -9,6 +9,9 @@ Planejamento de atividades ao ar livre com previsão meteorológica por hora e r
 - Previsões reais da Open-Meteo e busca mundial de cidades.
 - Gráfico horário e seleção de dias.
 - Recomendações para caminhada, ciclismo e piquenique.
+- Janelas de uma a quatro horas com alternativas sem sobreposição.
+- Agenda semanal ordenada pelo conforto médio de cada janela.
+- Preferências de atividade, duração e limites salvas no navegador.
 - Limites personalizáveis de temperatura, chuva e vento.
 - Favoritos locais, cache de dez minutos e atualização manual.
 - Simulação identificada para cidades iniciais quando o serviço está indisponível.
@@ -47,6 +50,8 @@ O navegador consulta diretamente os serviços públicos da Open-Meteo. O servido
 ## Metodologia
 
 O índice de 0 a 100 penaliza desvios da temperatura ideal da atividade, chuva e vento. A recomendação escolhe o horário futuro com maior índice dentro dos limites definidos. Trovoadas são excluídas das recomendações. O índice é indicativo e não substitui alertas oficiais.
+
+Para atividades com várias horas, cada hora precisa atender aos limites. As janelas são ordenadas pela média dos índices e não se sobrepõem nas alternativas exibidas. A agenda compara a melhor janela de cada dia.
 
 A previsão depende de modelos meteorológicos e pode mudar. Para uso comercial, consulte os [termos e planos da Open-Meteo](https://open-meteo.com/en/pricing). A busca utiliza a [API de geocodificação](https://open-meteo.com/en/docs/geocoding-api).
 

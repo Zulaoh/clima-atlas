@@ -46,6 +46,32 @@ export function groupDays(hours, now) {
   }
   return [...days].slice(0,7).map(([date, hours]) => ({ date, hours, upcoming:hours.filter(h=>h.time >= now.slice(0,13)+':00') }));
 }
+
+// Rank complete, consecutive windows within one day. Return distinct options.
+export function rankWindows(hours, activity, limits, duration = 2, count = 3) {
+  if (!Number.isInteger(duration) || duration < 1 || duration > 6 || !Number.isInteger(count) || count < 1) {
+    throw new RangeError('Duração ou quantidade inválida.');
+  }
+  const candidates = [];
+  for (let i = 0; i + duration <= hours.length; i++) {
+    const segment = hours.slice(i, i + duration);
+    const start = Date.parse(segment[0].time + 'Z');
+    if (!Number.isFinite(start) || segment.some((h, j) =>
+      Date.parse(h.time + 'Z') !== start + j * 3600000 || h.time.slice(0, 10) !== segment[0].time.slice(0, 10))) continue;
+    const evaluated = segment.map(h => evaluateHour(h, activity, limits));
+    if (evaluated.some(h => !h.eligible)) continue;
+    candidates.push({ start:segment[0].time, end:new Date(start + duration * 3600000).toISOString().slice(0,16),
+      score:Math.round(evaluated.reduce((sum, h) => sum + h.score, 0) / duration), hours:evaluated });
+  }
+  candidates.sort((a,b) => b.score - a.score || a.start.localeCompare(b.start));
+  const chosen = [];
+  for (const candidate of candidates) {
+    if (chosen.some(other => candidate.start < other.end && candidate.end > other.start)) continue;
+    chosen.push(candidate);
+    if (chosen.length === count) break;
+  }
+  return chosen;
+}
 async function request(url, fetcher = fetch) {
   const response = await fetcher(url, { signal:AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error('Serviço indisponível. Tente novamente.');

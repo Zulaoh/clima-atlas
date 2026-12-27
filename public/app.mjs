@@ -1,10 +1,24 @@
 import { presets, forecast, rating } from '/src/model.mjs';
-import { locations, getForecast, searchLocations, groupDays, evaluateHour, weatherLabel } from '/src/weather.mjs';
+import { locations, getForecast, searchLocations, groupDays, evaluateHour, weatherLabel, rankWindows } from '/src/weather.mjs';
 const $ = id => document.getElementById(id);
 const defaults = {minTemp:15,maxTemp:32,maxRain:30,maxWind:25};
 const cache = new Map();
 let places = [...locations], selectedPlace = places[0], activity = 'caminhada', selectedDay = 0;
 let data = null, source = '', requestId = 0, searchId = 0, favorites = [];
+try {
+  const prefs = JSON.parse(localStorage.getItem('atlas-preferences-v1') || '{}');
+  if (Object.hasOwn(presets, prefs.activity)) activity = prefs.activity;
+  if ([1,2,3,4].includes(prefs.duration)) $('duration').value = prefs.duration;
+  if (prefs.limits && Object.keys(defaults).every(k=>Number.isFinite(prefs.limits[k]))) {
+    Object.entries(prefs.limits).forEach(([k,v])=>{ if (Object.hasOwn(defaults,k)) $(k).value = v; });
+    if (!limits()) Object.entries(defaults).forEach(([k,v])=>$(k).value=v);
+  }
+} catch {}
+function savePreferences() {
+  const l = limits();
+  if (!l) return;
+  try { localStorage.setItem('atlas-preferences-v1',JSON.stringify({activity,duration:Number($('duration').value),limits:l})); } catch {}
+}
 try {
   const saved = JSON.parse(localStorage.getItem('atlas-v2-favorites') || '[]');
   if (Array.isArray(saved)) favorites = saved.filter(p => p && typeof p.name === 'string' && Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
@@ -67,6 +81,8 @@ async function load(force=false) {
 }
 function clearDashboard() {
   for (const id of ['score','rain','wind','rating','condition','window','explanation','chart','week']) text(id,'—');
+  $('alternatives').replaceChildren();
+  $('outlookList').replaceChildren();
 }
 function drawChart(hours) {
   const points = hours.filter((h,i)=>i%3===0);
@@ -86,7 +102,6 @@ function render() {
   const days = groupDays(data.hours,data.now), day = days[selectedDay];
   if (!day) return;
   const current = day.upcoming[0] || day.hours[day.hours.length-1];
-  const evaluated = day.upcoming.map(h=>evaluateHour(h,activity,l || defaults));
   const currentEval = evaluateHour(current,activity,l || defaults);
   text('source',source==='live' ? '● Open-Meteo · Previsão real' : '● Demonstração · Dados simulados');
   text('place',selectedPlace.name); text('date',dateLabel(day.date,{weekday:'long',day:'numeric',month:'long'})+' · '+(data.timezone || 'horário local'));
@@ -94,9 +109,16 @@ function render() {
   text('score',currentEval.score+'/100'); text('rating',rating(currentEval.score));
   text('rain',Math.round(current.rain)+'%'); text('wind',Math.round(current.wind)+' km/h');
   drawChart(day.hours);
-  const best = l ? evaluated.filter(h=>h.eligible).sort((a,b)=>b.score-a.score)[0] : null;
-  text('window',best ? best.time.slice(11,16) : 'Sem janela');
-  text('explanation',best ? 'Conforto de '+best.score+'/100 para '+presets[activity].label.toLowerCase()+'. Temperatura de '+Math.round(best.temp)+'°C, chuva de '+Math.round(best.rain)+'% e vento de '+Math.round(best.wind)+' km/h dentro dos seus limites.' : !l ? 'Ajuste os critérios para receber recomendações.' : 'Nenhum horário futuro atende aos limites atuais. Ajuste os critérios ou selecione outro dia.');
+  const windows = l ? rankWindows(day.upcoming,activity,l,Number($('duration').value)) : [];
+  const best = windows[0];
+  const windowLabel = w => w.start.slice(11,16)+' – '+w.end.slice(11,16);
+  text('window',best ? windowLabel(best) : 'Sem janela');
+  text('explanation',best ? 'Conforto médio de '+best.score+'/100 para '+presets[activity].label.toLowerCase()+'. Todas as horas atendem aos seus limites.' : !l ? 'Ajuste os critérios para receber recomendações.' : 'Nenhum período futuro atende à duração e aos limites atuais. Selecione outro dia ou ajuste os critérios.');
+  $('alternatives').replaceChildren(...windows.slice(1).map(w=>{
+    const item=document.createElement('p');
+    item.textContent=windowLabel(w)+' · '+w.score+'/100';
+    return item;
+  }));
   $('week').replaceChildren(...days.map((d,i)=>{
     const sample = d.hours.find(h=>h.time.endsWith('T12:00')) || d.hours[0];
     const b = document.createElement('button'); b.className='day'+(i===selectedDay?' selected':'');
@@ -106,9 +128,28 @@ function render() {
     temp.textContent=Math.round(sample.temp)+'°'; rain.textContent='☂ '+Math.round(sample.rain)+'%';
     b.append(label,temp,rain); b.onclick=()=>{selectedDay=i;render();$('week').children[i].focus();}; return b;
   }));
+  const duration = Number($('duration').value);
+  text('outlookDuration',duration+' '+(duration===1?'hora':'horas'));
+  const outlook = l ? days.map((d,i)=>({day:d,index:i,window:rankWindows(d.upcoming,activity,l,duration,1)[0]}))
+    .filter(item=>item.window).sort((a,b)=>b.window.score-a.window.score || a.index-b.index) : [];
+  $('outlookList').replaceChildren(...outlook.map(({day,index,window:w})=>{
+    const button=document.createElement('button');
+    button.className='outlook-item';
+    button.setAttribute('aria-pressed',String(index===selectedDay));
+    const title=document.createElement('strong');
+    title.textContent=index===0?'Hoje':dateLabel(day.date,{weekday:'long',day:'numeric',month:'short'});
+    const detail=document.createElement('span');
+    detail.textContent=windowLabel(w)+' · '+w.score+'/100';
+    button.append(title,detail);
+    button.onclick=()=>{selectedDay=index;render();$('outlookList').children[outlook.findIndex(item=>item.index===index)].focus();};
+    return button;
+  }));
+  if (!outlook.length) text('outlookList','Nenhum dia atende aos critérios atuais.');
 }
 $('activity').replaceChildren(...Object.entries(presets).map(([id,p])=>new Option(p.label,id)));
-$('activity').onchange=()=>{activity=$('activity').value; if(source==='demo') load(); else render();};
+$('activity').value = activity;
+$('duration').onchange=()=>{savePreferences();render();};
+$('activity').onchange=()=>{activity=$('activity').value; savePreferences(); if(source==='demo') load(); else render();};
 $('favorite').onclick=()=>{
   const k=key(selectedPlace);
   favorites=favorites.some(p=>key(p)===k)?favorites.filter(p=>key(p)!==k):[...favorites,selectedPlace];
@@ -117,8 +158,8 @@ $('favorite').onclick=()=>{
   populatePlaces();
 };
 $('refresh').onclick=()=>load(true);
-Object.keys(defaults).forEach(k=>$(k).addEventListener('input',render));
-$('reset').onclick=()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);render();};
+Object.keys(defaults).forEach(k=>$(k).addEventListener('input',()=>{savePreferences();render();}));
+$('reset').onclick=()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);savePreferences();render();};
 $('searchForm').onsubmit=async e=>{
   e.preventDefault(); const id=++searchId; text('message','Buscando cidades…'); $('results').replaceChildren();
   try {

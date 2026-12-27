@@ -10,3 +10,17 @@
 @media(max-width:760px){.masthead{padding:12px 16px}.mast-right{font-size:10px}.layout{padding:22px 14px}.intro{align-items:flex-start;flex-wrap:wrap}.location-tools{grid-template-columns:1fr 1fr}.search{grid-column:1/-1}.hero-copy{padding:20px;min-width:58%}.hero-art{width:58%;opacity:.85}.hero{min-height:205px}.temperature strong{font-size:48px}.temperature em{font-size:10px;white-space:normal;margin-left:4px}.metric{display:block;padding:10px}.icon{width:32px;height:32px;font-size:19px;margin-bottom:5px}.metrics{gap:6px}.dashboard-grid{grid-template-columns:1fr}.card{padding:15px 13px}.week{gap:3px}.day{padding:8px 1px}.day span,.day small{font-size:10px}.day strong{font-size:16px}.limits{grid-template-columns:1fr 1fr}.badge{font-size:10px}}
 @media(max-width:390px){.mast-right{display:none}.hero-copy{padding:15px}.temperature em{max-width:90px}.metric strong{font-size:17px}.metric small,.metric div span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.duration-label{font-size:12px;font-weight:650;color:#385841;margin:14px 0 5px}
+#duration{max-width:190px;background:#f5faef}
+.alternatives{display:grid;gap:5px;width:100%;margin-top:10px}
+.alternatives:empty{display:none}
+.alternatives p{border-top:1px solid #bfd4b4;padding:7px 0;font-size:13px}
+.alternatives::before{content:"Outras opções";font-size:11px;font-weight:700;color:#385841}
+.outlook{margin-top:14px}
+.outlook>p{margin-top:6px}
+.outlook-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:15px}
+.outlook-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:13px;background:#f1f5eb;color:var(--ink)}
+.outlook-item strong{text-transform:capitalize;font-size:14px}
+.outlook-item span{font-size:12px;color:var(--muted)}
+.outlook-item[aria-pressed="true"]{border-color:#779d70;background:#dcebcf}
+.outlook-item:hover{border-color:#779d70}
