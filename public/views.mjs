@@ -29,12 +29,14 @@ export function renderBoard(board, days, selected, best, onPick) {
     }
     const end = w && (w.end.slice(11, 13) === '00' ? '24' : w.end.slice(11, 13));
     const summary = w ? `${w.start.slice(11, 13)}h às ${end}h` : 'Sem janela';
+    const note = w ? `Conforto ${w.score}` : 'Veja o motivo';
     const button = el('button', { type: 'button', className: i === best ? 'top' : '' },
-      el('span', { className: 'name' }, el('strong', { textContent: day.name }), el('small', { textContent: day.short })),
+      el('span', { className: 'name' }, el('strong', { textContent: day.name }), ' ', el('small', { textContent: day.short })), ' ',
       cells,
-      el('span', { className: 'result' }, el('strong', { textContent: summary }), el('small', { textContent: w ? `Conforto ${w.score}` : 'Veja o motivo' })));
+      el('span', { className: 'result' }, el('strong', { textContent: summary }), ' ', el('small', { textContent: note })));
     button.setAttribute('aria-pressed', String(i === selected));
-    button.setAttribute('aria-label', `${day.name}, ${day.short}. ${w ? `Melhor janela ${summary}, conforto ${w.score} de 100` : 'Sem janela dentro dos limites'}${i === best ? '. Melhor dia da semana' : ''}`);
+    // O rótulo começa pelo texto visível, para o comando de voz achar o botão pelo que está escrito.
+    button.setAttribute('aria-label', `${day.name} ${day.short} ${summary} ${note}${w ? ' de 100' : ''}${i === best ? ', melhor dia da semana' : ''}`);
     button.onclick = () => onPick(i);
     return button;
   }));
@@ -93,7 +95,7 @@ export function renderCharts(root, readout, hours, limits, window) {
     event.preventDefault();
     point(at < 0 ? hours.findIndex(h => h.time === (window?.start ?? hours[0].time)) : at + move);
   };
-  root.redraw ??= new ResizeObserver(() => { if (root.redraw.last !== root.clientWidth) { root.redraw.last = root.clientWidth; root.again(); } });
+  root.redraw ??= new ResizeObserver(() => { if (root.redraw.last !== root.clientWidth) { root.redraw.last = root.clientWidth; requestAnimationFrame(() => root.again()); } });
   root.again = () => renderCharts(root, readout, hours, limits, window);
   if (!root.redraw.last) { root.redraw.last = root.clientWidth; root.redraw.observe(root); }
 }

@@ -75,7 +75,17 @@ Não há etapa de build. O [workflow de publicação](.github/workflows/pages.ym
 npm test
 ```
 
-Usa o executor de testes do próprio Node.js. Cobre a nota, os limites, as janelas, a luz do dia, as explicações, o fuso horário, o contrato com a Open-Meteo e o servidor.
+Usa o executor de testes do próprio Node.js, sem instalar nada. Cobre a nota, os limites, as janelas, a luz do dia, as explicações, o fuso horário, o contrato com a Open-Meteo e o servidor.
+
+Os testes no navegador usam o [Playwright](https://playwright.dev/) e rodam no Chromium, no Firefox e no WebKit, o motor do Safari:
+
+```bash
+npm install
+npx playwright install
+npm run test:browser
+```
+
+Usam uma previsão fixa, então não dependem da internet. Conferem a recomendação, os limites, a previsão salva, a acessibilidade nos dois temas e a largura de celular.
 
 ## Próximos passos
 
