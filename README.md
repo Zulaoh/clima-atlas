@@ -1,64 +1,92 @@
-# Clima Atlas — decidir o treino ao ar livre olhando o clima da sua cidade
+# Clima Atlas
 
-**A dor real:** você quer treinar ou fazer uma atividade ao ar livre — caminhada, corrida, pedal, piquenique — mas não sabe se vale sair agora, mais tarde ou deixar pra outro dia. A previsão genérica mostra temperatura e chance de chuva, mas não responde a pergunta prática: *qual é a melhor janela de horário pra mim, na minha cidade, pra essa atividade?* O Clima Atlas pega a previsão por hora da cidade e transforma isso em recomendação de horário, com o porquê explicado.
+**A melhor hora da semana para sair.** Escolha a atividade, a duração e os seus limites. O Clima Atlas lê a previsão hora a hora da sua cidade e responde com um horário, não com uma tabela de números.
 
-**Quem usaria:** quem treina ou se exercita ao ar livre e precisa encaixar a atividade no dia sem tomar chuva, calor forte ou vento contra no caminho — e qualquer pessoa planejando um passeio ou piquenique no fim de semana.
+**[Abrir o Clima Atlas](https://zulaoh.github.io/clima-atlas/)**
 
-## Como usar (passo a passo)
+![Escolha da atividade e da duração, o quadro da semana e os gráficos de um dia](docs/demo.gif)
 
-1. Abra a página do projeto no navegador.
-2. Busque sua cidade na busca (ou escolha uma das cidades iniciais).
-3. Escolha a atividade (caminhada, ciclismo ou piquenique) e a duração que você pretende, de uma a quatro horas.
-4. Se quiser, ajuste seus limites de temperatura, chuva e vento — o que é confortável pra você.
-5. Veja as janelas de horário recomendadas do dia, com a explicação de cada uma, e a agenda da semana ordenada pelo conforto médio.
-6. Salve a cidade nos favoritos pra voltar rápido depois; suas preferências ficam salvas no navegador.
+## O problema
 
----
+A previsão diz que amanhã faz 31° com 40% de chance de chuva. Isso não responde se dá para correr às 7h ou se é melhor deixar para quinta. Para descobrir, você abre a previsão por hora, dia por dia, e compara de cabeça.
 
-Planejamento de atividades ao ar livre com previsão meteorológica por hora e recomendações explicáveis. A interface reúne condições locais, evolução de temperatura e uma visão de sete dias.
+Aqui a comparação já vem feita: 168 horas em um quadro, com a melhor janela de cada dia marcada e o motivo de cada nota.
 
-![Ilustração vetorial do painel](public/landscape.svg)
+| Computador | Celular |
+| --- | --- |
+| ![Tela no computador, com a melhor janela da semana em destaque](docs/desktop.png) | ![A mesma tela no celular](docs/celular.png) |
 
-## Recursos
+## O que ele faz
 
-- Previsões reais da Open-Meteo e busca mundial de cidades.
-- Gráfico horário e seleção de dias.
-- Recomendações para caminhada, ciclismo e piquenique.
-- Janelas de uma a quatro horas com alternativas sem sobreposição.
-- Agenda semanal ordenada pelo conforto médio de cada janela.
-- Preferências de atividade, duração e limites salvas no navegador.
-- Limites personalizáveis de temperatura, chuva e vento.
-- Favoritos locais, cache de dez minutos e atualização manual.
-- Simulação identificada para cidades iniciais quando o serviço está indisponível.
-- Layout responsivo, temas claro e escuro e navegação por teclado.
+- **Mostra a semana inteira de uma vez.** Cada linha é um dia, cada célula é uma hora, e a cor é o conforto para a sua atividade.
+- **Explica a nota.** Toda janela diz quantos pontos a temperatura, a chuva e o vento tiraram dos 100.
+- **Diz por que não há janela.** "Chuva acima do limite em 9 de 13 horas com luz do dia" ajuda mais do que uma lista vazia.
+- **Ignora a madrugada.** Por padrão, só recomenda horas com luz do dia. Dá para desligar.
+- **Respeita os seus limites.** Uma hora fora da faixa de temperatura, chuva ou vento nunca entra em uma recomendação.
+- **Funciona quando a rede falha.** Usa a última previsão salva da cidade e avisa a data dela. Sem previsão salva, as quatro cidades iniciais mostram uma simulação identificada como simulação.
+- **Lembra de você.** Cidades favoritas, atividade, duração e limites ficam no navegador.
 
-## Rodando localmente
+Tem tema claro e escuro, funciona inteiro pelo teclado e respeita a preferência por menos movimento.
+
+## Rodar no seu computador
+
+Precisa do [Node.js](https://nodejs.org/) 22 ou mais novo. Não há dependências para instalar.
 
 ```bash
-npm install
-npm run dev
+git clone https://github.com/Zulaoh/clima-atlas.git
+cd clima-atlas
+npm start
 ```
 
-Acesse a URL exibida pelo Vite, normalmente `http://localhost:5173`.
+Abra <http://127.0.0.1:3000>. Para usar outra porta, defina a variável `PORT`.
 
-## Qualidade
+## Como a nota é calculada
+
+Cada hora começa com 100 pontos e perde:
+
+- 3 pontos por grau de distância da temperatura ideal da atividade (19° para corrida, 21° para ciclismo, 23° para caminhada, 26° para piquenique);
+- pontos proporcionais à chance de chuva, com peso maior para corrida e ciclismo;
+- 1,2 ponto por km/h de vento acima de 12.
+
+A nota da janela é a média das horas dela. São regras simples e escolhidas à mão, não um modelo treinado. Elas estão em [`src/model.mjs`](src/model.mjs), e o código permite usar as mesmas funções fora da página:
+
+```js
+import { comfort, penalties } from './src/model.mjs';
+
+comfort(20, 10, 17, 'corrida');   // 83
+penalties(20, 10, 17, 'corrida'); // quantos pontos cada condição tirou
+```
+
+## Estrutura
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/model.mjs` | Atividades, nota de conforto e a simulação |
+| `src/weather.mjs` | Open-Meteo, limites, janelas e explicações |
+| `public/app.mjs` | Estado, armazenamento e textos da página |
+| `public/views.mjs` | O quadro da semana e os gráficos do dia |
+| `server.mjs` | Servidor local, com uma lista fechada de arquivos |
+
+Não há etapa de build. O [workflow de publicação](.github/workflows/pages.yml) roda os testes, copia `public/` e `src/` e publica no GitHub Pages.
+
+## Testes
 
 ```bash
 npm test
-npm run build
 ```
 
-Os testes cobrem formatação, conforto, janelas, agenda, preferências, cache e contratos das fontes de dados.
+Usa o executor de testes do próprio Node.js. Cobre a nota, os limites, as janelas, a luz do dia, as explicações, o fuso horário, o contrato com a Open-Meteo e o servidor.
 
-## Dados e privacidade
+## Próximos passos
 
-- Previsão: [Open-Meteo](https://open-meteo.com/)
-- Busca de cidades: Open-Meteo Geocoding
-- Nenhuma chave de API é necessária.
-- Preferências, favoritos e cache ficam somente no navegador.
+- Índice UV e sensação térmica como limites opcionais.
+- Exportar uma janela para a agenda (`.ics`).
+- Comparar duas cidades no mesmo quadro.
 
-## Stack
+## Contribuir
 
-- HTML semântico, CSS moderno e JavaScript modular.
-- Vite para desenvolvimento e build.
-- Testes com o runner nativo do Node.js.
+Achou uma recomendação que não faz sentido? [Abra uma issue](https://github.com/Zulaoh/clima-atlas/issues/new) com a cidade, a atividade, os limites e o horário sugerido. Para mudar código, rode `npm test` antes de abrir o pull request e inclua um teste se mexer em `src/`.
+
+## Licença e créditos
+
+Código sob a licença [MIT](LICENSE). Previsão e busca de cidades da [Open-Meteo](https://open-meteo.com/), sem chave de API. Ícones do [Lucide](https://lucide.dev/) e fonte Barlow, detalhados em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
