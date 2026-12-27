@@ -6,7 +6,7 @@ export const cities = [
   { id: 'florianopolis', name: 'Florianópolis', region: 'SC', base: 26, rain: 25 }
 ];
 export const presets = {
-  caminhada: { label: 'Caminhada', ideal: 23, rainWeight: 0.8 },
+  caminhada: { label: 'Caminhada', ideal: 23, rainWeight: 0.8 },  corrida: { label: 'Corrida / treino', ideal: 19, rainWeight: 1.4 },
   ciclismo: { label: 'Ciclismo', ideal: 21, rainWeight: 1.2 },
   piquenique: { label: 'Piquenique', ideal: 26, rainWeight: 1 }
 };
