@@ -1,9 +1,9 @@
 {
   "name": "clima-atlas",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Planejamento ao ar livre com previsão meteorológica",
+  "description": "A melhor hora da semana para sair, com a previsão da Open-Meteo e os seus limites",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test"

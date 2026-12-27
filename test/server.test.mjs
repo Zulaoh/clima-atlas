@@ -9,7 +9,7 @@ test('servidor entrega interface, módulos e respostas de erro', async () => {
     const page = await fetch(base);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /Clima Atlas/);
-    for (const path of ['/styles.css','/app.mjs','/src/model.mjs','/landscape.svg','/favicon.svg']) {
+    for (const path of ['/styles.css','/app.mjs','/src/model.mjs','/views.mjs','/fonts/barlow-400.woff2','/favicon.svg']) {
       const response = await fetch(base + path);
       assert.equal(response.status, 200, path);
     }

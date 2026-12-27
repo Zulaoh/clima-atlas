@@ -48,3 +48,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+
+## Fontes
+
+Barlow e Barlow Condensed, de The Barlow Project Authors, sob a SIL Open Font License 1.1. Texto em [`public/fonts/OFL.txt`](public/fonts/OFL.txt).

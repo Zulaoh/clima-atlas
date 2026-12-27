@@ -5,11 +5,12 @@ import { resolve, extname } from 'node:path';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const routes = new Map([
   ['/', 'public/index.html'], ['/styles.css', 'public/styles.css'],
-  ['/app.mjs', 'public/app.mjs'], ['/src/model.mjs', 'src/model.mjs'],
+  ['/app.mjs', 'public/app.mjs'], ['/views.mjs', 'public/views.mjs'], ['/src/model.mjs', 'src/model.mjs'],
   ['/src/weather.mjs', 'src/weather.mjs'], ['/src/icons.mjs', 'src/icons.mjs'],
-  ['/landscape.svg', 'public/landscape.svg'], ['/favicon.svg', 'public/favicon.svg']
+  ['/favicon.svg', 'public/favicon.svg'],
+  ...['barlow-400', 'barlow-500', 'barlow-condensed-800'].map(name => [`/fonts/${name}.woff2`, `public/fonts/${name}.woff2`])
 ]);
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.svg':'image/svg+xml' };
+const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.woff2':'font/woff2' };
 export function createApp() {
   return createServer(async (req, res) => {
     let path;
