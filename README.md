@@ -1,4 +1,19 @@
-# Clima Atlas
+# Clima Atlas — decidir o treino ao ar livre olhando o clima da sua cidade
+
+**A dor real:** você quer treinar ou fazer uma atividade ao ar livre — caminhada, corrida, pedal, piquenique — mas não sabe se vale sair agora, mais tarde ou deixar pra outro dia. A previsão genérica mostra temperatura e chance de chuva, mas não responde a pergunta prática: *qual é a melhor janela de horário pra mim, na minha cidade, pra essa atividade?* O Clima Atlas pega a previsão por hora da cidade e transforma isso em recomendação de horário, com o porquê explicado.
+
+**Quem usaria:** quem treina ou se exercita ao ar livre e precisa encaixar a atividade no dia sem tomar chuva, calor forte ou vento contra no caminho — e qualquer pessoa planejando um passeio ou piquenique no fim de semana.
+
+## Como usar (passo a passo)
+
+1. Abra a página do projeto no navegador.
+2. Busque sua cidade na busca (ou escolha uma das cidades iniciais).
+3. Escolha a atividade (caminhada, ciclismo ou piquenique) e a duração que você pretende, de uma a quatro horas.
+4. Se quiser, ajuste seus limites de temperatura, chuva e vento — o que é confortável pra você.
+5. Veja as janelas de horário recomendadas do dia, com a explicação de cada uma, e a agenda da semana ordenada pelo conforto médio.
+6. Salve a cidade nos favoritos pra voltar rápido depois; suas preferências ficam salvas no navegador.
+
+---
 
 Planejamento de atividades ao ar livre com previsão meteorológica por hora e recomendações explicáveis. A interface reúne condições locais, evolução de temperatura e uma visão de sete dias.
 
@@ -15,48 +30,35 @@ Planejamento de atividades ao ar livre com previsão meteorológica por hora e r
 - Limites personalizáveis de temperatura, chuva e vento.
 - Favoritos locais, cache de dez minutos e atualização manual.
 - Simulação identificada para cidades iniciais quando o serviço está indisponível.
-- Interface responsiva com navegação por teclado e mensagens de estado.
+- Layout responsivo, temas claro e escuro e navegação por teclado.
 
-## Executar
-
-Requer Node.js 20 ou superior. Nenhuma dependência precisa ser instalada.
+## Rodando localmente
 
 ```bash
-node server.mjs
+npm install
+npm run dev
 ```
 
-Abra http://127.0.0.1:3000. A previsão real e a busca exigem acesso à internet. Para alterar a porta no PowerShell, use `$env:PORT=3001` antes de iniciar.
+Acesse a URL exibida pelo Vite, normalmente `http://localhost:5173`.
 
-## Testes
+## Qualidade
 
 ```bash
-node --test
+npm test
+npm run build
 ```
 
-Os testes cobrem o modelo de conforto, a transformação de previsões, critérios, consultas com respostas simuladas e rotas HTTP.
+Os testes cobrem formatação, conforto, janelas, agenda, preferências, cache e contratos das fontes de dados.
 
-## Arquitetura
+## Dados e privacidade
 
-```
-src/model.mjs       Índice de conforto e dados de demonstração
-src/weather.mjs     Integração meteorológica e avaliação de horários
-public/             Interface, estilos e ilustrações
-server.mjs          Servidor HTTP local
-test/               Testes automatizados
-```
+- Previsão: [Open-Meteo](https://open-meteo.com/)
+- Busca de cidades: Open-Meteo Geocoding
+- Nenhuma chave de API é necessária.
+- Preferências, favoritos e cache ficam somente no navegador.
 
-O navegador consulta diretamente os serviços públicos da Open-Meteo. O servidor entrega os arquivos locais. O modelo de conforto é compartilhado com os testes.
+## Stack
 
-## Metodologia
-
-O índice de 0 a 100 penaliza desvios da temperatura ideal da atividade, chuva e vento. A recomendação escolhe o horário futuro com maior índice dentro dos limites definidos. Trovoadas são excluídas das recomendações. O índice é indicativo e não substitui alertas oficiais.
-
-Para atividades com várias horas, cada hora precisa atender aos limites. As janelas são ordenadas pela média dos índices e não se sobrepõem nas alternativas exibidas. A agenda compara a melhor janela de cada dia.
-
-A previsão depende de modelos meteorológicos e pode mudar. Para uso comercial, consulte os [termos e planos da Open-Meteo](https://open-meteo.com/en/pricing). A busca utiliza a [API de geocodificação](https://open-meteo.com/en/docs/geocoding-api).
-
-## Licença
-
-Os ícones usam [Lucide](https://lucide.dev/) e seus termos estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). A paisagem vetorial e suas animações fazem parte do projeto. A interface respeita a preferência de movimento reduzido do sistema.
-
-Código sob licença MIT. Consulte [LICENSE](LICENSE).
+- HTML semântico, CSS moderno e JavaScript modular.
+- Vite para desenvolvimento e build.
+- Testes com o runner nativo do Node.js.
