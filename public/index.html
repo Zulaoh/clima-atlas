@@ -8,31 +8,31 @@
 <body>
 <a class="skip" href="#main">Pular para conteúdo</a>
 <header class="masthead">
-<a class="brand" href="/" aria-label="Clima Atlas, início"><span class="mark">◈</span><span>Clima<span class="light">Atlas</span><small>OUTDOOR INTELLIGENCE</small></span></a>
+<a class="brand" href="/" aria-label="Clima Atlas, início"><span class="mark" data-icon="cloud-sun"></span><span>Clima<span class="light">Atlas</span><small>OUTDOOR INTELLIGENCE</small></span></a>
 <div class="mast-right"><span class="live-dot"></span> Estação de planejamento</div>
 </header>
 <main id="main" class="layout">
-<div class="intro"><div><div class="eyebrow"><span class="dash"></span> PAINEL AMBIENTAL</div><h1>Planeje ao ar livre<span>.</span></h1><p>Encontre as melhores condições para sair de casa.</p></div><button id="favorite" class="button secondary" aria-pressed="false">☆ Favoritar</button></div>
+<div class="intro"><div><div class="eyebrow"><span class="dash"></span> PAINEL AMBIENTAL</div><h1>Planeje ao ar livre<span>.</span></h1><p>Encontre as melhores condições para sair de casa.</p></div><button id="favorite" class="button secondary" aria-pressed="false"><span data-icon="star"></span> Favoritar</button></div>
 <section class="location-tools" aria-label="Local e atividade">
 <form id="searchForm" class="search"><label for="query">Buscar cidade</label><div class="search-line"><input id="query" placeholder="Ex. Belo Horizonte" minlength="2" autocomplete="off" required><button class="button primary" type="submit">Buscar</button></div></form>
 <label class="field">Cidade selecionada<select id="city"></select></label>
 <label class="field">Atividade<select id="activity"></select></label>
 </section>
 <div id="results" class="results" aria-live="polite"></div>
-<div class="statusline"><span id="source" class="badge">Carregando previsão</span><button id="refresh" class="text-button">↻ Atualizar</button></div>
+<div class="statusline"><span id="source" class="badge">Carregando previsão</span><button id="refresh" class="text-button"><span data-icon="refresh-cw"></span> Atualizar</button></div>
 <p id="message" class="message" role="status" aria-live="polite"></p>
 <section class="hero" aria-label="Resumo meteorológico">
 <div class="hero-copy"><div class="hero-label"><span class="live-dot"></span> PANORAMA LOCAL</div><h2 id="place">São Paulo</h2><p id="date">Carregando condições…</p><div class="temperature"><strong id="temp">—</strong><span>°C</span><em id="condition"></em></div></div>
 <div class="hero-art" aria-hidden="true"></div>
 </section>
 <div class="metrics">
-<article class="metric"><span class="icon leaf">◉</span><div><small>Conforto</small><strong id="score">—</strong><span id="rating">Índice de atividade</span></div></article>
-<article class="metric"><span class="icon rain">☂</span><div><small>Chuva</small><strong id="rain">—</strong><span>Probabilidade</span></div></article>
-<article class="metric"><span class="icon wind">≋</span><div><small>Vento</small><strong id="wind">—</strong><span>Velocidade</span></div></article>
+<article class="metric"><span class="icon leaf" data-icon="leaf"></span><div><small>Conforto</small><strong id="score">—</strong><span id="rating">Índice de atividade</span></div></article>
+<article class="metric"><span class="icon rain" data-icon="cloud-rain"></span><div><small>Chuva</small><strong id="rain">—</strong><span>Probabilidade</span></div></article>
+<article class="metric"><span class="icon wind" data-icon="wind"></span><div><small>Vento</small><strong id="wind">—</strong><span>Velocidade</span></div></article>
 </div>
 <div class="dashboard-grid">
 <section class="card chart-card"><div class="card-head"><div><div class="eyebrow">EVOLUÇÃO</div><h2>Temperatura por hora</h2></div><span class="badge">°C</span></div><div id="chart" class="chart"></div><div class="legend"><i></i> Temperatura prevista</div></section>
-<section class="card recommendation"><div class="eyebrow">RECOMENDAÇÃO</div><h2>Melhor janela</h2><label class="duration-label" for="duration">Duração da atividade</label><select id="duration"><option value="1">1 hora</option><option value="2" selected>2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option></select><div class="window"><span aria-hidden="true">◷</span><strong id="window">-</strong></div><p id="explanation">Calculando condições.</p><div id="alternatives" class="alternatives"></div></section>
+<section class="card recommendation"><div class="eyebrow">RECOMENDAÇÃO</div><h2>Melhor janela</h2><label class="duration-label" for="duration">Duração da atividade</label><select id="duration"><option value="1">1 hora</option><option value="2" selected>2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option></select><div class="window"><span data-icon="clock" aria-hidden="true"></span><strong id="window">-</strong></div><p id="explanation">Calculando condições.</p><div id="alternatives" class="alternatives"></div></section>
 </div>
 <section class="card week-card"><div class="card-head"><div><div class="eyebrow">PLANEJAMENTO</div><h2>Próximos 7 dias</h2></div><span class="badge">Selecione um dia</span></div><div id="week" class="week"></div></section>
 <section class="card outlook"><div class="card-head"><div><div class="eyebrow">AGENDA SEMANAL</div><h2>Melhores dias para sair</h2></div><span class="badge" id="outlookDuration">2 horas</span></div><p>Compare as melhores janelas de cada dia para a duração e os critérios escolhidos.</p><div id="outlookList" class="outlook-list"></div></section>

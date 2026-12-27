@@ -24,3 +24,25 @@
 .outlook-item span{font-size:12px;color:var(--muted)}
 .outlook-item[aria-pressed="true"]{border-color:#779d70;background:#dcebcf}
 .outlook-item:hover{border-color:#779d70}
+/* Interface details and weather-driven motion */
+[data-icon],.text-button,.intro .button,.window{vertical-align:middle}
+[data-icon] svg,.text-button svg,.intro .button svg,.window svg{width:1.2em;height:1.2em;display:inline-block;vertical-align:middle;flex-shrink:0;stroke-width:1.8}
+.mark svg{width:26px;height:26px}
+.icon svg{width:23px;height:23px}
+.window svg{width:27px;height:27px}
+.hero{border:1px solid #446f59;box-shadow:0 12px 30px #183d301c}
+.hero-art{overflow:hidden}
+.hero-art::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.hero[data-weather="rain"] .hero-art::after,.hero[data-weather="storm"] .hero-art::after{opacity:.5;background:repeating-linear-gradient(110deg,transparent 0 24px,#cce8f0 25px 26px,transparent 27px 44px);background-size:90px 90px;animation:rainfall 1.2s linear infinite}
+@keyframes rainfall{to{background-position:-30px 90px}}
+.metric,.card{box-shadow:0 3px 10px #294d3010}
+.metric,.button,.day,.outlook-item,.result{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+@media(hover:hover){.metric:hover,.outlook-item:hover{transform:translateY(-2px);box-shadow:0 6px 14px #294d3020}.button:hover{transform:translateY(-1px)}}
+.button:active,.day:active,.outlook-item:active{transform:translateY(1px)}
+#favorite[aria-pressed="true"] svg{fill:#b9d991}
+.chart svg{animation:chart-in .35s ease-out}
+@keyframes chart-in{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+  .hero-art::after,.chart svg{animation:none!important}
+  .metric,.button,.day,.outlook-item,.result,.hero-art::after{transition:none!important;transform:none!important}
+}

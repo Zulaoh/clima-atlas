@@ -1,6 +1,8 @@
+import { icon } from '/src/icons.mjs';
 import { presets, forecast, rating } from '/src/model.mjs';
 import { locations, getForecast, searchLocations, groupDays, evaluateHour, weatherLabel, rankWindows } from '/src/weather.mjs';
 const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML=icon(el.dataset.icon); });
 const defaults = {minTemp:15,maxTemp:32,maxRain:30,maxWind:25};
 const cache = new Map();
 let places = [...locations], selectedPlace = places[0], activity = 'caminhada', selectedDay = 0;
@@ -40,7 +42,7 @@ function populatePlaces() {
   $('city').value = key(selectedPlace);
   $('city').onchange = () => { selectedPlace = all.find(p=>key(p)===$('city').value); load(); };
   const saved = favorites.some(p=>key(p)===key(selectedPlace));
-  text('favorite', saved ? '★ Favorita' : '☆ Favoritar');
+  $('favorite').innerHTML=icon('star')+(saved?' Favorita':' Favoritar');
   $('favorite').setAttribute('aria-pressed',String(saved));
 }
 function demoData(place) {
@@ -103,6 +105,7 @@ function render() {
   if (!day) return;
   const current = day.upcoming[0] || day.hours[day.hours.length-1];
   const currentEval = evaluateHour(current,activity,l || defaults);
+  document.querySelector('.hero').dataset.weather = current.code >= 95 ? 'storm' : current.code >= 51 ? 'rain' : current.code === 0 ? 'sun' : 'cloud';
   text('source',source==='live' ? '● Open-Meteo · Previsão real' : '● Demonstração · Dados simulados');
   text('place',selectedPlace.name); text('date',dateLabel(day.date,{weekday:'long',day:'numeric',month:'long'})+' · '+(data.timezone || 'horário local'));
   text('temp',Math.round(current.temp)); text('condition',weatherLabel(current.code));

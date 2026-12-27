@@ -57,4 +57,6 @@ A previsão depende de modelos meteorológicos e pode mudar. Para uso comercial,
 
 ## Licença
 
+Os ícones usam [Lucide](https://lucide.dev/) e seus termos estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). A paisagem vetorial e suas animações fazem parte do projeto. A interface respeita a preferência de movimento reduzido do sistema.
+
 Código sob licença MIT. Consulte [LICENSE](LICENSE).

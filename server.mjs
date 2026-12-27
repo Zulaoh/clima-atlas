@@ -6,7 +6,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const routes = new Map([
   ['/', 'public/index.html'], ['/styles.css', 'public/styles.css'],
   ['/app.mjs', 'public/app.mjs'], ['/src/model.mjs', 'src/model.mjs'],
-  ['/src/weather.mjs', 'src/weather.mjs'],
+  ['/src/weather.mjs', 'src/weather.mjs'], ['/src/icons.mjs', 'src/icons.mjs'],
   ['/landscape.svg', 'public/landscape.svg'], ['/favicon.svg', 'public/favicon.svg']
 ]);
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.svg':'image/svg+xml' };
