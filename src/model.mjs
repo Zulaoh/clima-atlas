@@ -6,15 +6,21 @@ export const cities = [
   { id: 'florianopolis', name: 'Florianópolis', region: 'SC', base: 26, rain: 25 }
 ];
 export const presets = {
-  caminhada: { label: 'Caminhada', ideal: 23, rainWeight: 0.8 },  corrida: { label: 'Corrida / treino', ideal: 19, rainWeight: 1.4 },
-  ciclismo: { label: 'Ciclismo', ideal: 21, rainWeight: 1.2 },
-  piquenique: { label: 'Piquenique', ideal: 26, rainWeight: 1 }
+  caminhada: { label: 'Caminhada', verb: 'caminhar', ideal: 23, rainWeight: 0.8 },
+  corrida: { label: 'Corrida ou treino', verb: 'correr ou treinar', ideal: 19, rainWeight: 1.4 },
+  ciclismo: { label: 'Ciclismo', verb: 'pedalar', ideal: 21, rainWeight: 1.2 },
+  piquenique: { label: 'Piquenique', verb: 'fazer piquenique', ideal: 26, rainWeight: 1 }
 };
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-export function comfort(temp, rain, wind, activity = 'caminhada') {
+/** Quantos dos 100 pontos cada condição tira. */
+export function penalties(temp, rain, wind, activity = 'caminhada') {
   if (![temp, rain, wind].every(Number.isFinite) || !Object.hasOwn(presets, activity)) throw new TypeError('Parâmetros inválidos');
   const p = presets[activity];
-  return Math.round(clamp(100 - Math.abs(temp - p.ideal) * 3 - rain * p.rainWeight * .55 - Math.max(0, wind - 12) * 1.2, 0, 100));
+  return { temp: Math.abs(temp - p.ideal) * 3, rain: rain * p.rainWeight * .55, wind: Math.max(0, wind - 12) * 1.2 };
+}
+export function comfort(temp, rain, wind, activity = 'caminhada') {
+  const lost = penalties(temp, rain, wind, activity);
+  return Math.round(clamp(100 - lost.temp - lost.rain - lost.wind, 0, 100));
 }
 export function forecast(cityId, activity = 'caminhada', start = new Date()) {
   const city = cities.find(c => c.id === cityId);

@@ -1,4 +1,4 @@
-import { comfort, presets } from './model.mjs';
+import { comfort, penalties, presets } from './model.mjs';
 
 export const locations = [
   { id:'sao-paulo', name:'São Paulo', region:'SP', country:'Brasil', latitude:-23.55, longitude:-46.63 },
@@ -23,6 +23,7 @@ export function evaluateHour(hour, activity, limits) {
   if (hour.rain > limits.maxRain) reasons.push('Chuva acima do limite');
   if (hour.wind > limits.maxWind) reasons.push('Vento acima do limite');
   if (hour.code >= 95) reasons.push('Possibilidade de trovoadas');
+  if (limits.daylight && hour.day === false) reasons.push('Sem luz do dia');
   const score = comfort(hour.temp, hour.rain, hour.wind, activity);
   return { ...hour, score, reasons, eligible:reasons.length === 0 };
 }
@@ -32,7 +33,8 @@ export function normalizeForecast(data) {
   const arrays = ['temperature_2m','precipitation_probability','wind_speed_10m','weather_code'];
   if (arrays.some(k => !Array.isArray(h[k]) || h[k].length !== h.time.length)) throw new Error('Previsão incompleta.');
   const hours = h.time.map((time,i) => ({
-    time, temp:h.temperature_2m[i], rain:h.precipitation_probability[i], wind:h.wind_speed_10m[i], code:h.weather_code[i]
+    time, temp:h.temperature_2m[i], rain:h.precipitation_probability[i], wind:h.wind_speed_10m[i], code:h.weather_code[i],
+    day:Array.isArray(h.is_day) ? h.is_day[i] === 1 : Number(String(time).slice(11,13)) >= 6 && Number(String(time).slice(11,13)) < 18
   })).filter(h => typeof h.time === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(h.time) && [h.temp,h.rain,h.wind,h.code].every(Number.isFinite));
   if (!hours.length) throw new Error('Previsão sem horários válidos.');
   return { hours, now:typeof data.current?.time === 'string' ? data.current.time : hours[0].time, timezone:data.timezone || '' };
@@ -72,6 +74,37 @@ export function rankWindows(hours, activity, limits, duration = 2, count = 3) {
   }
   return chosen;
 }
+const range = (values, unit) => {
+  const [min, max] = [Math.round(Math.min(...values)), Math.round(Math.max(...values))];
+  return min === max ? min + unit : min + ' a ' + max + unit;
+};
+/** O que pesou na nota de uma janela: faixa de valores e pontos perdidos por condição. */
+export function explainWindow(window, activity) {
+  const lost = window.hours.map(h => penalties(h.temp, h.rain, h.wind, activity));
+  const mean = key => Math.round(lost.reduce((sum, l) => sum + l[key], 0) / lost.length);
+  const values = key => window.hours.map(h => h[key]);
+  return [
+    { label:'Temperatura', value:range(values('temp'), '°'), lost:mean('temp') },
+    { label:'Chuva', value:range(values('rain'), '%'), lost:mean('rain') },
+    { label:'Vento', value:range(values('wind'), ' km/h'), lost:mean('wind') }
+  ];
+}
+/** Uma frase com o motivo mais frequente para não haver janela. */
+export function mainObstacle(hours, activity, limits, duration) {
+  const counts = new Map();
+  const useful = limits.daylight ? hours.filter(h => h.day !== false) : hours;
+  if (!useful.length) return 'As horas com luz do dia já passaram.';
+  for (const hour of useful) for (const reason of evaluateHour(hour, activity, limits).reasons) counts.set(reason, (counts.get(reason) || 0) + 1);
+  const [top] = [...counts].sort((a, b) => b[1] - a[1]);
+  if (!top) return 'Não restam ' + duration + ' horas seguidas neste período.';
+  const light = limits.daylight ? ' com luz do dia' : '';
+  return useful.length === 1 ? top[0] + ' na única hora' + light + ' que resta.' : top[0] + ' em ' + top[1] + ' de ' + useful.length + ' horas' + light + '.';
+}
+/** Hora atual no fuso da cidade, no formato da previsão. */
+export function localNow(timezone, date = new Date()) {
+  const parts = new Intl.DateTimeFormat('sv-SE', { timeZone:timezone || undefined, dateStyle:'short', timeStyle:'short' }).format(date);
+  return parts.replace(' ', 'T').slice(0, 13) + ':00';
+}
 async function request(url, fetcher = fetch) {
   const response = await fetcher(url, { signal:AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error('Serviço indisponível. Tente novamente.');
@@ -80,7 +113,7 @@ async function request(url, fetcher = fetch) {
 export async function getForecast(location, fetcher = fetch) {
   const params = new URLSearchParams({
     latitude:String(location.latitude), longitude:String(location.longitude),
-    hourly:'temperature_2m,precipitation_probability,wind_speed_10m,weather_code',
+    hourly:'temperature_2m,precipitation_probability,wind_speed_10m,weather_code,is_day',
     current:'temperature_2m', timezone:'auto', forecast_days:'7'
   });
   return normalizeForecast(await request('https://api.open-meteo.com/v1/forecast?'+params, fetcher));
