@@ -1,16 +1,16 @@
 {
   "name": "clima-atlas",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "A melhor hora da semana para sair, com a previsão da Open-Meteo e os seus limites",
+  "description": "Escolhe o horário pela previsão, para atividades ao ar livre e para carga e descarga entre duas cidades",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
     "test:browser": "playwright test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

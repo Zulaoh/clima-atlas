@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clima Atlas: a melhor hora para sair</title>
-<meta name="description" content="Escolha a atividade e a duração e veja a melhor janela da semana para correr, caminhar, pedalar ou fazer piquenique na sua cidade.">
+<title>Clima Atlas: decida o horário pela previsão</title>
+<meta name="description" content="Compare os horários da semana para atividades ao ar livre e para carga e descarga entre duas cidades, com a previsão hora a hora e os seus limites.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preload" href="./fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,7 +16,7 @@
 
 <header class="bar">
   <a class="brand" href="./" aria-label="Clima Atlas, início">Clima Atlas</a>
-  <button type="button" id="placeButton" class="place" popovertarget="placeMenu"><i data-icon="map-pin"></i><span id="place">São Paulo</span></button>
+  <button type="button" id="placeButton" class="place" popovertarget="placeMenu" data-pick="origin"><i data-icon="map-pin"></i><span id="place">São Paulo</span></button>
   <button type="button" id="favorite" class="square" aria-pressed="false" aria-label="Salvar cidade nos favoritos"><i data-icon="star"></i></button>
   <button type="button" id="theme" class="square" aria-label="Alternar tema claro e escuro"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
 </header>
@@ -34,17 +34,29 @@
 
 <main id="main">
   <section class="plan" aria-label="Seu plano">
-    <fieldset class="choice"><legend>Atividade</legend><div id="activity"></div></fieldset>
-    <fieldset class="choice"><legend>Duração</legend><div id="duration"></div></fieldset>
+    <fieldset class="choice mode"><legend>Planejar</legend><div id="mode"></div></fieldset>
+    <fieldset class="choice outdoor"><legend>Atividade</legend><div id="activity"></div></fieldset>
+    <fieldset class="choice outdoor"><legend>Duração</legend><div id="duration"></div></fieldset>
     <div class="extras">
-      <label class="check"><input type="checkbox" id="daylight" checked> Só com luz do dia</label>
+      <label class="check outdoor"><input type="checkbox" id="daylight" checked> Só com luz do dia</label>
       <button type="button" id="limitsButton" popovertarget="limitsMenu">Ajustar limites</button>
     </div>
   </section>
 
+  <section class="route" id="route" aria-label="Dados da entrega" hidden>
+    <div class="field"><span id="originLabel">Origem</span><button type="button" popovertarget="placeMenu" data-pick="origin" aria-labelledby="originLabel origin"><span id="origin"></span></button></div>
+    <div class="field"><span id="destinationLabel">Destino</span><button type="button" popovertarget="placeMenu" data-pick="destination" aria-labelledby="destinationLabel destination"><span id="destination"></span></button></div>
+    <label class="field">Viagem, em horas<input id="trip" type="number" inputmode="decimal" min="0.5" max="96" step="0.5"></label>
+    <label class="field">Carga<select id="load"></select></label>
+    <label class="field">Descarga<select id="unload"></select></label>
+    <label class="field">Recebe das<select id="from"></select></label>
+    <label class="field">Recebe até<select id="to"></select></label>
+    <p id="planError" class="error" role="alert"></p>
+  </section>
+
   <div id="limitsMenu" popover class="sheet" role="dialog" aria-labelledby="limitsTitle">
     <h2 id="limitsTitle">O que é aceitável para você</h2>
-    <p>Uma hora fora destes limites nunca entra em uma recomendação.</p>
+    <p>Uma hora fora destes limites nunca entra em uma recomendação de atividade. Na entrega, chuva e vento acima do limite viram alerta.</p>
     <div class="limits">
       <label>Temperatura mínima (°C)<input id="minTemp" type="number" inputmode="numeric" min="-40" max="60" value="15"></label>
       <label>Temperatura máxima (°C)<input id="maxTemp" type="number" inputmode="numeric" min="-40" max="60" value="32"></label>
@@ -56,6 +68,31 @@
   </div>
 
   <p id="notice" class="notice" role="status" hidden></p>
+
+  <section id="delivery" hidden>
+    <p id="deliveryNotice" class="notice" role="status" hidden></p>
+    <div class="answer" aria-live="polite">
+      <div class="verdict"><h1 id="deliveryHeadline"></h1><p id="deliverySub"></p></div>
+      <div id="stops" class="stops"></div>
+    </div>
+    <div id="deliveryMore" hidden>
+      <div class="day-grid">
+        <div>
+          <div class="head"><h2>Saídas</h2><label class="day-pick"><span class="sr-only">Dia da saída</span><select id="departureDay"></select></label></div>
+          <ol id="departures" class="windows"></ol>
+        </div>
+        <div>
+          <div class="head"><h2>Chuva hora a hora</h2><p class="key"><span><b class="used"></b>Carga ou descarga</span><span><b class="limit-key"></b>Seu limite</span></p></div>
+          <div id="rainRows" class="charts"></div>
+        </div>
+      </div>
+    </div>
+    <div class="criteria">
+      <h2>O que isto não sabe</h2>
+      <p>O Clima Atlas não tem dados de trânsito, rota, estrada ou obras, e não olha o tempo no caminho. O tempo de viagem é o que você informou. Um alerta diz que a previsão passa do seu limite naquela hora. Não diz que a entrega vai atrasar.</p>
+      <p>A sugestão é a primeira saída sem alerta na carga e na descarga. Se todas têm alerta, é a que tem menos horas com alerta e, no empate, o menor pico de chuva. A temperatura não entra na conta.</p>
+    </div>
+  </section>
 
   <section class="answer" id="answer" data-weather="cloud" aria-busy="true" aria-live="polite">
     <div class="verdict">

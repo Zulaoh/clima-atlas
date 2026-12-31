@@ -37,7 +37,7 @@ export function normalizeForecast(data) {
     day:Array.isArray(h.is_day) ? h.is_day[i] === 1 : Number(String(time).slice(11,13)) >= 6 && Number(String(time).slice(11,13)) < 18
   })).filter(h => typeof h.time === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(h.time) && [h.temp,h.rain,h.wind,h.code].every(Number.isFinite));
   if (!hours.length) throw new Error('Previsão sem horários válidos.');
-  return { hours, now:typeof data.current?.time === 'string' ? data.current.time : hours[0].time, timezone:data.timezone || '' };
+  return { hours, now:typeof data.current?.time === 'string' ? data.current.time : hours[0].time, timezone:data.timezone || '', offset:data.utc_offset_seconds };
 }
 export function groupDays(hours, now) {
   const days = new Map();

@@ -2,6 +2,7 @@ import { icon } from './src/icons.mjs';
 import { presets, forecast } from './src/model.mjs';
 import { locations, getForecast, searchLocations, groupDays, evaluateHour, weatherLabel, rankWindows, explainWindow, mainObstacle, localNow } from './src/weather.mjs';
 import { renderBoard, renderCharts } from './views.mjs';
+import { createDelivery } from './delivery-view.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
@@ -19,6 +20,7 @@ const keyOf = p => `${p.latitude},${p.longitude}`;
 const prefs = store.get('atlas-preferences-v1', {});
 const savedFavorites = store.get('atlas-v2-favorites', []);
 const state = {
+  mode: prefs.mode === 'entrega' ? 'entrega' : 'atividade',
   activity: Object.hasOwn(presets, prefs.activity) ? prefs.activity : 'caminhada',
   duration: [1, 2, 3, 4].includes(prefs.duration) ? prefs.duration : 2,
   daylight: prefs.daylight !== false,
@@ -40,7 +42,7 @@ function validLimits(l) {
   return Object.keys(defaults).every(k => Number.isFinite(l[k])) && l.minTemp >= -40 && l.maxTemp <= 60 && l.minTemp <= l.maxTemp
     && l.maxRain >= 0 && l.maxRain <= 100 && l.maxWind >= 0 && l.maxWind <= 150;
 }
-const savePrefs = () => store.set('atlas-preferences-v1', { activity: state.activity, duration: state.duration, daylight: state.daylight, limits: state.limits });
+const savePrefs = () => store.set('atlas-preferences-v1', { mode: state.mode, activity: state.activity, duration: state.duration, daylight: state.daylight, limits: state.limits });
 const criteria = () => ({ ...state.limits, daylight: state.daylight });
 
 /* Textos */
@@ -56,32 +58,39 @@ function dayName(days, i, today) {
 }
 
 /* Previsão: rede, depois a última resposta salva, depois a simulação das cidades iniciais. */
+async function readForecast(place, force = false) {
+  const key = keyOf(place);
+  const cached = store.get('atlas-forecasts-v1', {})[key];
+  // Previsões salvas antes do modo entrega não têm o fuso: busca de novo.
+  if (!force && cached && Number.isFinite(cached.data.offset) && Date.now() - cached.at < FRESH) return { data: cached.data, source: 'live', at: cached.at };
+  try {
+    const data = await getForecast(place);
+    // Lido de novo: a outra cidade pode ter salvado a dela enquanto esta esperava a rede.
+    const recent = Object.entries({ ...store.get('atlas-forecasts-v1', {}), [key]: { at: Date.now(), data } }).sort((a, b) => b[1].at - a[1].at).slice(0, 6);
+    store.set('atlas-forecasts-v1', Object.fromEntries(recent));
+    return { data, source: 'live', at: Date.now() };
+  } catch {
+    const now = cached && localNow(cached.data.timezone);
+    return cached?.data.hours.some(h => h.time >= now) ? { data: { ...cached.data, now }, source: 'saved', at: cached.at } : null;
+  }
+}
 let request = 0;
 async function load(force = false) {
   const mine = ++request;
   const { place } = state;
-  const key = keyOf(place);
   store.set('atlas-place-v1', place);
   renderPlaces();
-  const saved = store.get('atlas-forecasts-v1', {});
-  const cached = saved[key];
-  const use = (data, source) => { Object.assign(state, { data, source, day: 0, window: 0, followBest: true }); render(); };
-  if (!force && cached && Date.now() - cached.at < FRESH) return use(cached.data, 'live');
   $('answer').setAttribute('aria-busy', 'true');
   $('refresh').disabled = true;
-  try {
-    const data = await getForecast(place);
-    if (mine !== request) return;
-    const recent = Object.entries({ ...saved, [key]: { at: Date.now(), data } }).sort((a, b) => b[1].at - a[1].at).slice(0, 6);
-    store.set('atlas-forecasts-v1', Object.fromEntries(recent));
-    use(data, 'live');
-  } catch {
-    if (mine !== request) return;
-    const now = cached && localNow(cached.data.timezone);
-    if (cached?.data.hours.some(h => h.time >= now)) { state.savedAt = cached.at; use({ ...cached.data, now }, 'saved'); }
-    else if (locations.some(p => keyOf(p) === key)) use(simulate(place), 'demo');
-    else use(null, 'error');
-  } finally { if (mine === request) { $('refresh').disabled = false; $('answer').setAttribute('aria-busy', 'false'); } }
+  if (force && state.mode === 'entrega') delivery.open(true);
+  const result = await readForecast(place, force);
+  if (mine !== request) return;
+  const known = locations.some(p => keyOf(p) === keyOf(place));
+  const { data, source, at } = result ?? (known ? { data: simulate(place), source: 'demo' } : { data: null, source: 'error' });
+  Object.assign(state, { data, source, savedAt: at, day: 0, window: 0, followBest: true });
+  $('refresh').disabled = false;
+  $('answer').setAttribute('aria-busy', 'false');
+  render();
 }
 function simulate(place) {
   const { id } = locations.find(p => keyOf(p) === keyOf(place));
@@ -95,8 +104,13 @@ function simulate(place) {
 
 /* Tela */
 function render() {
-  document.querySelector('.week').hidden = document.querySelector('.day').hidden = !state.data;
+  const outdoor = state.mode === 'atividade';
+  document.querySelector('.week').hidden = document.querySelector('.day').hidden = !state.data || !outdoor;
+  $('answer').hidden = !outdoor;
+  $('route').hidden = $('delivery').hidden = outdoor;
+  document.querySelectorAll('.outdoor').forEach(node => { node.hidden = !outdoor; });
   renderNotice();
+  if (!outdoor) return delivery.setOrigin({ place: state.place, data: state.data, source: state.source });
   if (!state.data) {
     $('headline').textContent = 'Sem previsão agora';
     $('subline').textContent = `Não foi possível consultar ${state.place.name}. Verifique a conexão e toque em Atualizar.`;
@@ -174,6 +188,13 @@ function renderDay(day, limits) {
 }
 
 /* Controles */
+const delivery = createDelivery({ el, store, isPlace, readForecast, limits: () => state.limits, onChange: () => renderPlaces() });
+let picking = 'origin';
+document.querySelectorAll('[data-pick]').forEach(button => button.addEventListener('click', () => {
+  picking = button.dataset.pick;
+  $('placeMenu').setAttribute('aria-label', picking === 'destination' ? 'Escolher cidade de destino' : 'Escolher cidade');
+  renderPlaces();
+}));
 function choice(container, name, options, current, onPick) {
   container.replaceChildren(...options.map(([value, label]) => {
     const input = el('input', { type: 'radio', name, value, checked: value === String(current) });
@@ -182,6 +203,7 @@ function choice(container, name, options, current, onPick) {
   }));
 }
 const replan = () => { state.followBest = true; savePrefs(); render(); };
+choice($('mode'), 'modo', [['atividade', 'Atividade ao ar livre'], ['entrega', 'Entrega entre cidades']], state.mode, value => { state.mode = value; replan(); if (value === 'entrega') delivery.open(); });
 choice($('activity'), 'atividade', Object.entries(presets).map(([id, p]) => [id, p.label]), state.activity, value => { state.activity = value; replan(); });
 choice($('duration'), 'duracao', [1, 2, 3, 4].map(n => [String(n), `${n} h`]), state.duration, value => { state.duration = Number(value); replan(); });
 $('daylight').checked = state.daylight;
@@ -199,8 +221,9 @@ $('reset').onclick = () => { state.limits = { ...defaults }; writeLimits(); $('l
 
 function placeButton(place) {
   const button = el('button', { type: 'button' }, el('strong', { textContent: place.name }), el('span', { textContent: [place.region, place.country].filter(Boolean).join(', ') }));
-  if (keyOf(place) === keyOf(state.place)) button.setAttribute('aria-current', 'true');
-  button.onclick = () => { state.place = place; $('placeMenu').hidePopover(); $('results').replaceChildren(); $('searchMessage').textContent = ''; load(); };
+  const current = picking === 'destination' ? delivery.destination() : state.place;
+  if (current && keyOf(place) === keyOf(current)) button.setAttribute('aria-current', 'true');
+  button.onclick = () => { const goal = picking; $('placeMenu').hidePopover(); $('results').replaceChildren(); $('searchMessage').textContent = ''; if (goal === 'destination') return delivery.setDestination(place); state.place = place; load(); };
   return el('li', {}, button);
 }
 function renderPlaces() {
@@ -241,4 +264,5 @@ $('theme').onclick = () => {
   store.set('atlas-theme', root.dataset.theme);
 };
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
+if (state.mode === 'entrega') { render(); delivery.open(); }
 load();
